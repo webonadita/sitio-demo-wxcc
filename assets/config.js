@@ -13,7 +13,7 @@ window.DEMO_CONFIG = {
   /* --- API de escenarios (fulfillment / self-service) ---------------------
      URL base del backend que construimos (Cloudflare Worker / Vercel).
      Mientras no lo publiques, deja "" y los widgets usan datos simulados.    */
-  apiBaseUrl: "",
+  apiBaseUrl: "/api",
 
   /* --- Webex Web Chat -----------------------------------------------------
      Pega aquí el <script> que te genera Webex Engage al crear el asset de
