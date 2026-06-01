@@ -1,0 +1,16 @@
+name = "demo-wxcc-api"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# --- Persistencia opcional (recomendada para que las citas/casos sobrevivan) ---
+# 1) Crea el namespace:   npx wrangler kv namespace create DEMO_KV
+# 2) Pega el id devuelto aquí abajo y descomenta:
+# [[kv_namespaces]]
+# binding = "DEMO_KV"
+# id = "PEGA_AQUI_EL_ID"
+
+# --- Variables de entorno (opcional) ---
+# Token simple para proteger la API. Si lo defines, Webex Connect debe enviar
+# el header Authorization: Bearer <token>.
+# [vars]
+# API_TOKEN = "cambia-esto"

@@ -1,0 +1,89 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suite Demo · Webex Contact Center</title>
+<meta name="description" content="Sitios ficticios para demostrar Webex Contact Center con Web Chat, WhatsApp y AI Agent.">
+<link rel="stylesheet" href="assets/styles.css">
+</head><body data-vertical="hub">
+<header class="site"><div class="wrap"><nav class="nav">
+  <a class="brand" href="index.html"><span class="mark">◆</span> Demo Suite · Webex CC</a>
+  <div class="nav-links"><a href="#verticales">Verticales</a><a href="#como">Cómo funciona</a></div>
+  <a class="cta" data-wa href="#">WhatsApp demo</a>
+</nav></div></header>
+
+<section class="hero"><div class="wrap">
+  <div style="max-width:760px">
+    <span class="eyebrow">Entorno de demostración</span>
+    <h1>Seis negocios ficticios para mostrar Webex Contact Center en vivo</h1>
+    <p class="lead">Cada sitio integra Web Chat de Webex y un enlace de WhatsApp, y está pensado para un escenario con AI Agent: agendamiento, soporte o compras. Cambia solo las instrucciones del AI Agent para pasar de un demo a otro.</p>
+    <div class="actions"><a class="btn btn-primary" href="#verticales">Ver los sitios</a>
+      <a class="btn btn-ghost" href="#como">Cómo está construido</a></div>
+  </div>
+</div></section>
+
+<section class="block" id="verticales"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Verticales</span>
+  <h2>Elige un sector para abrir su sitio</h2>
+  <p class="lead">Todos comparten el mismo diseño base y los mismos canales; cambia el negocio y el escenario.</p></div>
+  <div class="grid grid-3"><a class="card hub-card" href="hotel.html">
+      <span class="swatch" style="background:#0f766e"></span>
+      <span class="tag" style="background:color-mix(in srgb,#0f766e 14%,#fff);color:#0f766e">Hotelería</span>
+      <h3>Hotel Miramar Boutique</h3>
+      <p>Agendamiento de reservas</p>
+      <span class="go">Abrir sitio →</span>
+    </a><a class="card hub-card" href="salud.html">
+      <span class="swatch" style="background:#0ea5a4"></span>
+      <span class="tag" style="background:color-mix(in srgb,#0ea5a4 14%,#fff);color:#0ea5a4">Salud</span>
+      <h3>Clínica Vida Sana</h3>
+      <p>Agendamiento de citas</p>
+      <span class="go">Abrir sitio →</span>
+    </a><a class="card hub-card" href="alimentos.html">
+      <span class="swatch" style="background:#e0492f"></span>
+      <span class="tag" style="background:color-mix(in srgb,#e0492f 14%,#fff);color:#e0492f">Alimentos</span>
+      <h3>Sazón Express</h3>
+      <p>Compra y pago</p>
+      <span class="go">Abrir sitio →</span>
+    </a><a class="card hub-card" href="ventas.html">
+      <span class="swatch" style="background:#4f46e5"></span>
+      <span class="tag" style="background:color-mix(in srgb,#4f46e5 14%,#fff);color:#4f46e5">Retail / Ventas</span>
+      <h3>TecnoMarket</h3>
+      <p>Catálogo y compra</p>
+      <span class="go">Abrir sitio →</span>
+    </a><a class="card hub-card" href="educacion.html">
+      <span class="swatch" style="background:#1d4ed8"></span>
+      <span class="tag" style="background:color-mix(in srgb,#1d4ed8 14%,#fff);color:#1d4ed8">Educación</span>
+      <h3>Instituto Aprende+</h3>
+      <p>Asesoría e inscripción</p>
+      <span class="go">Abrir sitio →</span>
+    </a><a class="card hub-card" href="servicios.html">
+      <span class="swatch" style="background:#0891b2"></span>
+      <span class="tag" style="background:color-mix(in srgb,#0891b2 14%,#fff);color:#0891b2">Servicios / Telco</span>
+      <h3>ConectaTel</h3>
+      <p>Soporte y casos</p>
+      <span class="go">Abrir sitio →</span>
+    </a></div>
+</div></section>
+
+<section class="block info" id="como"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Cómo funciona</span><h2>Arquitectura del demo</h2></div>
+  <div class="grid grid-3">
+    <div class="card"><div class="ico">🌐</div><h3>1. Sitio web</h3><p>Páginas estáticas (este sitio) publicadas en un hosting gratuito. Embeben el Web Chat de Webex y un botón de WhatsApp.</p></div>
+    <div class="card"><div class="ico">🤖</div><h3>2. AI Agent</h3><p>Un AI Agent autónomo de Webex AI Agent Studio con la base de conocimiento de cada negocio. Solo cambias sus instrucciones por demo.</p></div>
+    <div class="card"><div class="ico">🔗</div><h3>3. Fulfillment</h3><p>Flujos de Webex Connect que llaman a una API (agendar, casos, pedidos) vía HTTP/webhook. Incluida en este paquete.</p></div>
+  </div>
+</div></div></section>
+
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><h4>Demo Suite · Webex Contact Center</h4>
+      <p style="max-width:40ch;color:#9aa3b5;font-size:.92rem">Material de demostración. Todos los negocios, datos y precios son ficticios.</p>
+      <p style="margin-top:10px"><span class="demo-badge">ENTORNO DE DEMO</span></p></div>
+    <div><h4>Verticales</h4>
+      <a href="hotel.html">Hotelería</a><a href="salud.html">Salud</a><a href="alimentos.html">Alimentos</a></div>
+    <div><h4>&nbsp;</h4>
+      <a href="ventas.html">Ventas</a><a href="educacion.html">Educación</a><a href="servicios.html">Servicios</a></div>
+  </div>
+  <div class="legal">Creado para demostraciones de Webex Contact Center · Web Chat + WhatsApp + AI Agent.</div>
+</div></footer>
+<div class="fab"><a class="wa-fab" data-wa href="#" aria-label="WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3C9 3 3.5 8.5 3.5 15.5c0 2.4.7 4.6 1.8 6.5L3 29l7.2-2.2c1.8 1 3.9 1.5 5.8 1.5 7 0 12.5-5.5 12.5-12.5S23 3 16 3zm0 22.8c-1.8 0-3.5-.5-5-1.3l-.4-.2-4.3 1.3 1.3-4.2-.3-.4a10 10 0 01-1.6-5.5C5.7 9.8 10.3 5.3 16 5.3s10.3 4.5 10.3 10.2S21.7 25.8 16 25.8zm5.7-7.6c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2s-.8 1-.9 1.2c-.2.2-.3.2-.6.1-1.7-.8-2.8-1.5-3.9-3.4-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.3 5.2 4.6 2.3 1 3 .9 3.5.8.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4z"/></svg></a></div>
+<script src="assets/config.js"></script><script src="assets/app.js"></script>
+</body></html>
