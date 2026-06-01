@@ -1,0 +1,17 @@
+# Configuración de Netlify para el sitio demo (repositorio en GitHub)
+# Sitio estático: NO necesita build.
+
+[build]
+  # El sitio no se compila. Si tu index.html está en la RAÍZ del repo, deja "."
+  # Si tus archivos quedaron dentro de una subcarpeta (p.ej. "sitio-demo-wxcc"),
+  # cambia publish a esa carpeta: publish = "sitio-demo-wxcc"
+  publish = "."
+  command = ""
+  functions = "netlify/functions"
+
+# URL "limpia" para la API: /api/<endpoint>  ->  la función api.js
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true

@@ -3,82 +3,93 @@
 
 Esta guía te lleva de cero a un demo funcional con **Web Chat**, **WhatsApp** y **AI Agent** sobre los seis sitios ficticios. Está dividida en cinco partes:
 
-1. Publicar el **sitio web** (hosting gratuito + tu dominio)
-2. Publicar la **API de escenarios** (Cloudflare Workers, gratis)
+1. Publicar el **sitio web** (Netlify conectado a GitHub + tu dominio)
+2. Publicar la **API de escenarios** (Netlify Functions, en el mismo sitio)
 3. Configurar **Webex Contact Center**: canales (Web Chat + WhatsApp)
 4. Configurar el **AI Agent** y el **fulfillment vía API/webhooks**
 5. Operación del demo, costos, checklist y solución de problemas
 
-> Requisitos previos: un tenant de **Webex Contact Center** con acceso de administrador a **Control Hub**, acceso a **Webex AI Agent Studio** y **Webex Connect/Engage** (se aprovisionan automáticamente al habilitar canales digitales), tu **número de pruebas de WhatsApp**, una cuenta gratuita de **Cloudflare** (o Netlify/Vercel) y tu **dominio**.
+> **Setup de referencia de esta guía:** sitio publicado en **Netlify** conectado a un repositorio de **GitHub**, con dominio **`demowebex.toyigo.vip`**. Si usas otro dominio, sustitúyelo en todos los ejemplos.
+
+> Requisitos previos: un tenant de **Webex Contact Center** con acceso de administrador a **Control Hub**, acceso a **Webex AI Agent Studio** y **Webex Connect/Engage** (se aprovisionan automáticamente al habilitar canales digitales), tu **número de pruebas de WhatsApp**, una cuenta de **Netlify** y una de **GitHub** (ambas gratuitas) y tu **dominio**.
 
 ---
 
-## PARTE 1 — Publicar el sitio web
+## PARTE 1 — Publicar el sitio web (Netlify + GitHub)
 
-El sitio es **estático** (HTML/CSS/JS), así que el hosting es gratis. Tienes tres buenas opciones; elige una.
+El sitio es **estático** (HTML/CSS/JS). Ya lo tienes publicado en Netlify tomando el repositorio de GitHub; esta parte documenta esa configuración y cómo mantenerla.
 
-### Opción A (recomendada) — Cloudflare Pages
-1. Crea cuenta en https://dash.cloudflare.com (gratis).
-2. **Workers & Pages → Create → Pages → Upload assets**.
-3. Arrastra la carpeta `sitio-demo-wxcc` (sin la subcarpeta `api/` ni `docs/`, opcional). Publica.
-4. Obtienes una URL `https://tu-proyecto.pages.dev`.
-5. **Dominio propio:** en el proyecto → **Custom domains → Set up a domain** → escribe tu dominio o subdominio (ej. `demo.tudominio.com`). Si tu DNS ya está en Cloudflare, se configura solo; si no, agrega el registro CNAME que te indique.
+### 1.1 Estructura del repositorio
+Sube al repositorio el **contenido** de `sitio-demo-wxcc` de modo que `index.html` quede en la **raíz** del repo (no dentro de una subcarpeta). El repo debe verse así:
+```
+index.html  hotel.html  salud.html  ...  netlify.toml
+assets/     netlify/functions/api.js   docs/   api/ (Cloudflare, ya no se usa)
+```
+> Incluye el archivo **`netlify.toml`** (viene en el paquete): le dice a Netlify que NO compile, qué carpeta publicar y cómo exponer la API en `/api/*`.
 
-### Opción B — Netlify
-1. https://app.netlify.com → **Add new site → Deploy manually** → arrastra la carpeta.
-2. **Domain settings → Add a custom domain** y sigue los pasos de DNS (CNAME a `tu-sitio.netlify.app`).
+### 1.2 Conexión Netlify ↔ GitHub
+En Netlify, tu sitio → **Site configuration → Build & deploy**:
+- **Build command:** vacío (el sitio no se compila).
+- **Publish directory:** `.` si `index.html` está en la raíz del repo. Si quedó dentro de una subcarpeta (p. ej. `sitio-demo-wxcc`), pon esa carpeta aquí.
+- **Functions directory:** `netlify/functions` (el `netlify.toml` ya lo define).
 
-### Opción C — GitHub Pages
-1. Sube la carpeta a un repositorio.
-2. **Settings → Pages → Source: Deploy from branch** (rama `main`, carpeta `/root`).
-3. Para dominio propio: agrega el dominio en **Pages → Custom domain** y crea el CNAME en tu DNS.
+Con el repo conectado, **cada vez que hagas un cambio en GitHub el sitio se actualiza solo** (no más arrastrar carpetas). Para editar desde el navegador: abre el archivo en GitHub → ícono del lápiz ✏️ → **Commit changes**.
 
-> **Importante para el Web Chat:** Webex exige incluir tu dominio en una **lista de permitidos (allowlist)**. Por eso conviene publicar primero el sitio en tu dominio y luego registrar ese dominio en Webex Engage (Parte 3).
+### 1.3 Dominio propio (`demowebex.toyigo.vip`)
+En Netlify → **Domain management → Add a domain** → escribe `demowebex.toyigo.vip`. Como es un **subdominio**, en tu DNS (GoDaddy) creas un registro:
+- **Tipo:** CNAME · **Host/Nombre:** `demowebex` · **Apunta a:** tu URL de Netlify (`tu-sitio.netlify.app`, sin `https://`).
 
-### Configurar el sitio (un solo archivo)
-Edita **`assets/config.js`** y completa:
+Netlify activa el **HTTPS** automáticamente al propagar el DNS (minutos a un par de horas).
+
+> Si Netlify te pide primero un registro **TXT de verificación de propiedad**, créalo en GoDaddy con el Host y Value exactos que te muestre, verifica, y luego deja el CNAME. La "@" en GoDaddy significa "dominio raíz"; para un subdominio NO se usa "@", se usa el nombre del subdominio (`demowebex`).
+
+### 1.4 Configurar el sitio (un solo archivo)
+Edita **`assets/config.js`** en el repo y haz commit:
 - `whatsappNumber`: tu número de pruebas en formato internacional sin `+` ni espacios (ej. `573001234567`).
-- `apiBaseUrl`: la URL de tu Worker (Parte 2). Déjalo en `""` si aún no la tienes (los widgets funcionan en modo simulado).
+- `apiBaseUrl`: déjalo en `""` por ahora (modo simulado). En la Parte 2 lo pondrás como `"/api"`.
 - `webexChatSnippet`: el `<script>` del Web Chat que generarás en la Parte 3.
 
-Vuelve a subir la carpeta tras cada cambio (o conéctala a Git para despliegue automático).
+> **Importante para el Web Chat:** Webex exige incluir tu dominio en una **lista de permitidos (allowlist)** en Webex Engage. Por eso ya conviene tener el sitio en `demowebex.toyigo.vip` antes de la Parte 3.
 
 ---
 
-## PARTE 2 — Publicar la API de escenarios (gratis)
+## PARTE 2 — Publicar la API de escenarios (Netlify Functions)
 
-La API (`api/worker.js`) responde las acciones de **agendamiento, soporte y compra**. La usan tanto los widgets del sitio como el **fulfillment** del AI Agent.
+> **¿Necesitas esto ahora?** No para un primer demo. Sin API, los formularios del sitio muestran confirmaciones simuladas y el **AI Agent responde desde su base de conocimiento** (precios, horarios, servicios, FAQs). La API solo se necesita cuando quieras que el agente **ejecute acciones reales** (agendar, consultar un caso, armar un pedido). Puedes saltar a la Parte 3 y volver aquí después.
 
-### Despliegue en Cloudflare Workers
-```bash
-# 1. Instala Wrangler (CLI de Cloudflare)
-npm install -g wrangler
+La gran ventaja de tu setup: como el sitio está **conectado a GitHub**, las **Netlify Functions se activan automáticamente** (esto NO pasa con el método de arrastrar carpetas). El código de la API ya está en el paquete y no requiere instalar nada ni usar la línea de comandos.
 
-# 2. Inicia sesión
-wrangler login
+### 2.1 Archivos que hacen el trabajo
+- **`netlify/functions/api.js`** — la API completa (agendamiento, soporte, compra).
+- **`netlify.toml`** — incluye un *redirect* que expone la función como `/api/*`:
+  ```
+  /api/*  →  /.netlify/functions/api/:splat   (status 200)
+  ```
+Ambos ya vienen en el paquete. Solo asegúrate de que estén en el repo (paso 1.1) y haz commit.
 
-# 3. Desde la carpeta api/
-cd sitio-demo-wxcc/api
-wrangler deploy
+### 2.2 Desplegar = hacer commit
+No hay un paso de "deploy" aparte: al subir/confirmar los archivos en GitHub, Netlify reconstruye e implementa la función. Cuando termine el deploy, prueba en el navegador:
 ```
-Obtendrás una URL como `https://demo-wxcc-api.tu-subdominio.workers.dev`. Pruébala:
-```bash
-curl https://demo-wxcc-api.tu-subdominio.workers.dev/health
-# -> {"ok":true,...}
+https://demowebex.toyigo.vip/api/health
 ```
-Copia esa URL base a `assets/config.js` (`apiBaseUrl`) y a los flujos de fulfillment (Parte 4).
+Debe responder `{"ok":true, ...}`. (También puedes probar con `curl https://demowebex.toyigo.vip/api/health`.)
 
-### Persistencia (opcional pero recomendada)
-Para que las citas/casos sobrevivan entre peticiones:
-```bash
-wrangler kv namespace create DEMO_KV
+### 2.3 Conectar el sitio a la API
+En **`assets/config.js`** cambia:
+```js
+apiBaseUrl: "/api",
 ```
-Pega el `id` devuelto en `wrangler.toml` (sección comentada) y vuelve a `wrangler deploy`.
+Haz commit. Con eso, los formularios del sitio empiezan a llamar a la API real (en vez del modo simulado). Como el sitio y la API están en el **mismo dominio**, no hay problemas de CORS.
 
-### Seguridad de la API (opcional)
-En `wrangler.toml` define `API_TOKEN`. Entonces Webex Connect debe enviar el header `Authorization: Bearer <token>` en el nodo HTTP.
+> Para los flujos de fulfillment del AI Agent (Parte 4), la URL base es `https://demowebex.toyigo.vip/api` y los endpoints son `/appointments`, `/cases`, `/cases/status`, `/orders`, `/catalog`.
 
-> **Alternativas gratuitas/económicas:** el mismo código corre en **Vercel** (función Edge), **Render**, **Deno Deploy** o **Glitch**. Si prefieres **no programar**, puedes simular el backend con **Google Sheets + Apps Script** (publicas un Web App que recibe POST y escribe en la hoja) o con **Airtable/Make/Zapier** (webhooks). Para el demo, incluso puedes dejar el AI Agent respondiendo solo desde la *knowledge base* sin fulfillment real.
+### 2.4 Seguridad de la API (opcional)
+En Netlify → **Site configuration → Environment variables** crea `API_TOKEN` con un valor secreto. Entonces el nodo HTTP de Webex Connect deberá enviar el header `Authorization: Bearer <ese-valor>`. Si no la defines, la API queda abierta (suficiente para un demo).
+
+### 2.5 Persistencia (opcional)
+Netlify Functions no guarda datos de forma permanente: en esta versión los datos viven en memoria mientras la función está activa, lo que **basta para una conversación de demo**. Si necesitas que las citas/casos sobrevivan entre días, las alternativas son **Netlify Blobs**, **Airtable** o una base externa. Para un demo no es necesario.
+
+> **Alternativas si no quieres usar Netlify Functions:** servicios donde pegas el código en el navegador y obtienes una URL pública, como **Val Town** (valtown.com) o **Glitch** (glitch.com); en ese caso pon esa URL completa en `apiBaseUrl`. El paquete también incluye `api/worker.js` (versión para Cloudflare Workers) por si prefirieras esa ruta. Y si prefieres **no programar nada**, puedes dejar el demo respondiendo solo desde la *knowledge base* sin fulfillment real.
 
 ---
 
@@ -141,7 +152,7 @@ Por cada acción del negocio (ver el documento de bases):
 4. En **Provide sample JSON** pega un ejemplo del payload que enviará la acción (los slots), y pulsa **Parse** para obtener las variables de salida.
 5. Agrega un nodo **HTTP** que llame a **tu API** (Parte 2):
    - **Método:** `POST`
-   - **URL:** `https://demo-wxcc-api.tu-subdominio.workers.dev/appointments` (o `/cases`, `/orders`, etc.)
+   - **URL:** `https://demowebex.toyigo.vip/api/appointments` (o `/api/cases`, `/api/orders`, etc.)
    - **Headers:** `Content-Type: application/json` (y `Authorization: Bearer <token>` si activaste `API_TOKEN`).
    - **Body:** arma el JSON con las variables de los slots, p. ej.:
      ```json
@@ -155,16 +166,16 @@ Por cada acción del negocio (ver el documento de bases):
 
 **Límites a tener en cuenta:** los flujos de fulfillment del AI Agent tienen un tope de ejecución de **5 minutos**; el nodo AI Agent tiene un límite por defecto de **240 transacciones/minuto** por tenant (ampliable con tu account manager).
 
-**Mapa acción → endpoint (resumen):**
+**Mapa acción → endpoint (resumen):** URL base = `https://demowebex.toyigo.vip/api`
 | Acción | Método/Endpoint | Body principal |
 |---|---|---|
-| Agendar (hotel/salud/educación) | `POST /appointments` | `{action:"create", vertical, nombre, fecha, hora, ...}` |
-| Cancelar cita/reserva | `POST /appointments` | `{action:"cancel", id}` |
-| Abrir caso (servicios) | `POST /cases` | `{action:"open", cliente, detalle}` |
-| Estado de caso | `POST /cases/status` | `{id}` |
-| Ver catálogo | `POST /catalog` | `{vertical}` |
-| Agregar al carrito | `POST /orders` | `{action:"add", item}` |
-| Checkout / enlace de pago | `POST /orders` | `{action:"checkout"}` |
+| Agendar (hotel/salud/educación) | `POST /api/appointments` | `{action:"create", vertical, nombre, fecha, hora, ...}` |
+| Cancelar cita/reserva | `POST /api/appointments` | `{action:"cancel", id}` |
+| Abrir caso (servicios) | `POST /api/cases` | `{action:"open", cliente, detalle}` |
+| Estado de caso | `POST /api/cases/status` | `{id}` |
+| Ver catálogo | `POST /api/catalog` | `{vertical}` |
+| Agregar al carrito | `POST /api/orders` | `{action:"add", item}` |
+| Checkout / enlace de pago | `POST /api/orders` | `{action:"checkout"}` |
 
 ### 4.5 Desplegar el agente sobre los canales (flujo de Connect)
 1. **Webex Connect → Create Flow** para el canal (o importa la plantilla de Web Chat/WhatsApp del flow builder).
@@ -194,16 +205,20 @@ Como pediste, **el sitio y el número de WhatsApp no cambian**. Para pasar de un
 ### Costos (estimado)
 | Componente | Servicio | Costo |
 |---|---|---|
-| Sitio web | Cloudflare Pages / Netlify / GitHub Pages | **Gratis** |
-| API de escenarios | Cloudflare Workers (100k req/día) | **Gratis** |
-| Dominio | El que ya tienes | Ya pagado |
+| Sitio web + API | Netlify (Functions incluidas en el plan free) | **Gratis** |
+| Repositorio | GitHub | **Gratis** |
+| Dominio | `toyigo.vip` (el que ya tienes) | Ya pagado |
 | Pasarela de pago (opcional) | Sandbox | Gratis en pruebas |
 | Webex Contact Center + AI Agent | Tu suscripción Cisco | Según tu licencia |
 
+> Plan free de Netlify: incluye funciones serverless con un límite mensual amplio de invocaciones, más que suficiente para demos. Si algún día lo superas, el plan de pago escala.
+
 ### Checklist de puesta en marcha
-- [ ] Sitio publicado en tu dominio (Parte 1)
-- [ ] `config.js` con número de WhatsApp y `apiBaseUrl`
-- [ ] API desplegada y `/health` responde (Parte 2)
+- [ ] Repo en GitHub con `index.html` en la raíz y `netlify.toml` incluido (1.1)
+- [ ] Netlify conectado al repo; Build command vacío, Publish dir correcto (1.2)
+- [ ] Dominio `demowebex.toyigo.vip` apuntando por CNAME y con HTTPS activo (1.3)
+- [ ] `config.js` con número de WhatsApp (y `apiBaseUrl:"/api"` si usas la API)
+- [ ] `https://demowebex.toyigo.vip/api/health` responde `{"ok":true}` (Parte 2)
 - [ ] Canales digitales aprovisionados en Control Hub (3.0)
 - [ ] Asset de Live Chat creado y **dominio en allowlist**; snippet pegado en `config.js` (3.1)
 - [ ] Asset de WhatsApp registrado y mapeado al Entry Point (3.2)
@@ -214,14 +229,16 @@ Como pediste, **el sitio y el número de WhatsApp no cambian**. Para pasar de un
 - [ ] Prueba de punta a punta por Web Chat y por WhatsApp
 
 ### Solución de problemas
+- **El sitio muestra "Page not found" tras conectar GitHub:** es la carpeta de publicación. En Netlify → Build & deploy, deja **Build command vacío** y pon **Publish directory** en `.` (si `index.html` está en la raíz del repo) o en el nombre de la subcarpeta donde quedó. Luego **Deploys → Trigger deploy**.
+- **`/api/health` da 404:** confirma que `netlify/functions/api.js` y `netlify.toml` están en el repo y que el último deploy fue exitoso (Netlify → Deploys). Revisa que el deploy diga que detectó 1 función.
 - **El botón de chat no aparece:** verifica que el dominio esté en la allowlist de Webex Engage (sin `https://`) y que el snippet esté en `config.js`.
 - **WhatsApp no responde:** confirma el entry point mapping en el portal de Contact Center y que iniciaste tú la conversación (ventana de 24 h).
-- **La acción no ejecuta nada:** revisa el nodo HTTP del fulfillment (URL, método POST, body JSON) y el `flow outcome`. Prueba el endpoint con `curl` por separado.
-- **CORS al probar el sitio:** la API ya envía `Access-Control-Allow-Origin: *`. Si usas otro backend, habilítalo.
-- **Las citas "se pierden":** habilita Workers KV (Parte 2) para persistencia.
+- **La acción no ejecuta nada:** revisa el nodo HTTP del fulfillment (URL `https://demowebex.toyigo.vip/api/...`, método POST, body JSON) y el `flow outcome`. Prueba el endpoint con `curl` por separado.
+- **CORS al probar el sitio:** no debería ocurrir porque el sitio y la API comparten dominio. La API igualmente envía `Access-Control-Allow-Origin: *`.
+- **Las citas "se pierden" entre días:** normal — los datos viven en memoria. Para persistencia usa Netlify Blobs o una base externa (2.5).
 
 ### Herramientas útiles
-- **Pruebas de API:** `curl`, Postman, Hoppscotch.
+- **Pruebas de API:** navegador (para `/api/health`), Postman, Hoppscotch, `curl`.
 - **Pasarelas de pago LATAM (sandbox):** Wompi, Mercado Pago, PayU, Stripe.
 - **No-code para fulfillment alternativo:** Make, Zapier, Google Apps Script, Airtable.
 - **Plantillas de Cisco:** importa "Doctor's Appointment" y "Track Package" en AI Agent Studio como referencia; Cisco también publica *API samples* de Webex Contact Center para los mocks de fulfillment.

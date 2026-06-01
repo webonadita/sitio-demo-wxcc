@@ -17,17 +17,26 @@ sitio-demo-wxcc/
 │   ├── config.js           ⚙️ ÚNICO archivo que editas: WhatsApp, API, snippet de chat
 │   └── app.js              Lógica de canales y widgets de escenario
 ├── api/
-│   ├── worker.js           API de escenarios (Cloudflare Workers, gratis)
-│   └── wrangler.toml       Configuración de despliegue
+│   ├── worker.js           API alternativa (Cloudflare Workers) — opcional
+│   └── wrangler.toml       Config de la alternativa Cloudflare
+├── netlify/
+│   └── functions/
+│       └── api.js          ✅ API de escenarios para Netlify (la que se usa)
+├── netlify.toml            Config de Netlify (publish + ruta /api/*)
 └── docs/
     ├── 01-bases-de-conocimiento-IA.md   Info de cada negocio + Goals/Instructions para el AI Agent
-    └── 02-guia-implementacion-integracion.md   Guía paso a paso (hosting + Webex CC + API/webhooks)
+    └── 02-guia-implementacion-integracion.md   Guía paso a paso (Netlify+GitHub + Webex CC + API)
 ```
 
-## Inicio rápido (3 pasos)
-1. **Edita `assets/config.js`**: tu número de WhatsApp, la URL de la API y (luego) el snippet del Web Chat.
-2. **Publica el sitio** en Cloudflare Pages / Netlify / GitHub Pages con tu dominio → ver `docs/02`, Parte 1.
-3. **Despliega la API** con Wrangler y conecta Webex (canales + AI Agent + fulfillment) → `docs/02`, Partes 2–4.
+## Inicio rápido (setup real: Netlify + GitHub)
+1. **Sube el contenido** de esta carpeta a un repositorio de GitHub con `index.html` en la **raíz** (incluye `netlify.toml`).
+2. En **Netlify** conecta ese repositorio: Build command **vacío**, Publish directory `.`.
+3. **Edita `assets/config.js`** (commit en GitHub y Netlify redespliega solo): número de WhatsApp; pon `apiBaseUrl:"/api"` si vas a usar la API.
+4. Apunta tu dominio `demowebex.toyigo.vip` por CNAME → ver `docs/02`, Parte 1.
+5. Verifica la API en `https://demowebex.toyigo.vip/api/health` → ver `docs/02`, Parte 2.
+6. Conecta Webex (canales + AI Agent + fulfillment) → `docs/02`, Partes 3–4.
+
+> La API es **opcional** para un primer demo: sin ella, los formularios responden simulados y el AI Agent contesta desde su base de conocimiento.
 
 ## Para presentar un demo
 - Abre la página del sector en tu dominio.
