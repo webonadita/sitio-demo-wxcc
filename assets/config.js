@@ -8,7 +8,7 @@ window.DEMO_CONFIG = {
      Tu número de pruebas en formato internacional SIN '+', espacios ni guiones.
      Ej: 57 3001234567  ->  "573001234567"
      El texto se puede personalizar por vertical (ver más abajo).            */
-  whatsappNumber: "573000000000",
+  whatsappNumber: "14082568243",
 
   /* --- API de escenarios (fulfillment / self-service) ---------------------
      URL base del backend que construimos (Cloudflare Worker / Vercel).
