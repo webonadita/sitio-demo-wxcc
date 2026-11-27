@@ -144,7 +144,7 @@ section.block{padding:72px 0}
 .muted-note{font-size:.8rem;color:#8b94a7;margin-top:10px}
 
 /* Floating channels --------------------------------------------------------*/
-.fab{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.fab{position:fixed;right:22px;bottom:96px;z-index:60;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
 .fab a,.fab button{box-shadow:var(--shadow-md);border:none;cursor:pointer}
 .fab .chat-fab{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:var(--accent-ink);
   padding:14px 20px;border-radius:999px;font-weight:600;font-family:var(--font-body);font-size:.95rem}
